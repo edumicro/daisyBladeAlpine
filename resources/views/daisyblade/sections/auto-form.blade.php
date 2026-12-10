@@ -6,6 +6,7 @@
     @prop submitUrl   — endpoint that receives the values (required in 'alpine' mode; the <form action> in 'form' mode)
     @prop method      — 'POST'|'PUT'|'PATCH'|'DELETE' (default POST)
     @prop mode        — 'alpine' (JSON submit, default) | 'form' (standard HTML POST)
+                        A field of type 'file' needs 'form': the Alpine mode submits JSON, which carries no bytes.
     @prop submitLabel — button label
     @prop resetLabel  — optional reset button label
     @prop successMsg  — inline success message shown after the submit
@@ -32,6 +33,17 @@
 // The URL is what the Alpine mode submits to. In `form` mode it is the <form action>, where an empty one is a valid choice (the same page).
 if ($mode === 'alpine') {
     \Edumicro\DaisyBlade\Support\RequiredUrl::check('sections.auto-form', 'submit-url', $submitUrl, 'action');
+}
+
+// A form that holds a file field has to say so in its enctype, or the browser posts the name of the file and not its
+// bytes, and nothing reports it: the field is drawn, the upload is silently lost. It is read from the schema and not
+// asked of the caller, because a caller that already declared the field cannot be made to remember a second flag.
+$carriesAFile = false;
+foreach ($fields as $field) {
+    if (($field['type'] ?? 'text') === 'file') {
+        $carriesAFile = true;
+        break;
+    }
 }
 
 // (object) y no $values a secas: en PHP un array asociativo VACIO se serializa
@@ -121,6 +133,7 @@ $config = [
         <form
             action="{{ $submitUrl }}"
             method="{{ in_array(strtoupper($method), ['GET','POST']) ? strtoupper($method) : 'POST' }}"
+            @if($carriesAFile) enctype="multipart/form-data" @endif
             class="{{ $formClass }}"
         >
             @csrf

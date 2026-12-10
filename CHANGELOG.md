@@ -3,6 +3,20 @@
 Formato: lo que está sin publicar arriba. Al sacar versión, esa sección pasa a llevar su número
 y su fecha, y se etiqueta.
 
+## [3.0.1] — 2026-12-10
+
+**`sections.auto-form` pone el `enctype` cuando lleva un fichero.** El paquete ya sabía pintar un campo
+`type => 'file'` —`form/fields.blade.php` lo tiene en su diccionario y hay un `form/upload` entero—, pero el
+`<form>` del modo `form` salía sin `enctype`, así que el navegador mandaba **el nombre del fichero y no sus bytes**
+y nadie decía nada: el campo se dibujaba y la subida se perdía en silencio.
+
+Ahora **se deduce del esquema**: si algún campo de `fields` es de tipo `file`, el formulario sale con
+`enctype="multipart/form-data"`. No hay propiedad nueva que recordar, porque quien ya declaró el campo no tiene por
+qué declarar además una bandera.
+
+**El modo `alpine` no lo arregla esto y queda dicho en la cabecera del componente:** ese modo manda JSON por el
+cliente de `http.js`, y un JSON no lleva bytes. Un campo `file` necesita `mode="form"`.
+
 ## [3.0.0] — 2026-11-08
 
 La 3.0 **cambia nombres** para que todo el paquete siga una sola convención. No arrastra los nombres viejos: **no hay alias ni avisos de obsoleto**. Quien no quiera migrar se queda en la línea `2.x`, que se sigue manteniendo. Las secciones `[2.4.1]` y `[2.4.0]` de más abajo son las de la 2.x y también están en esta línea (la 3.0 parte de ella).
