@@ -3,6 +3,22 @@
 Formato: lo que está sin publicar arriba. Al sacar versión, esa sección pasa a llevar su número
 y su fecha, y se etiqueta.
 
+## [3.0.2] — 2026-12-18
+
+**Una petición cancelada ya no es un fallo.** `dblAutoForm.submit`, `dblWizard.submit`, `dblSpreadsheetImport.upload`, el
+borrado y el reordenado de `dblUpload`, la subida de imagen de `dblRichText` y la búsqueda de direcciones de `dblMap` trataban
+cualquier excepción como error: si un interceptor o un `AbortController` cancelaba la petición (`ERR_CANCELED`, `axios.isCancel`)
+porque otra había tomado el relevo, salía un mensaje de error y `loading` se ponía a `false` con la primera petición todavía en
+vuelo. Ahora la cancelada se ignora (sin mensaje, sin `console.error`) y `loading` queda en manos de la que sigue viva. Usan el
+mismo `isCanceled` de `http.js` que ya usaba `latestOnly`.
+
+**El buscador de `display.map` ya no es un `<form>`.** En modo `picker` el mapa va dentro del formulario de quien lo usa, y el
+`<form role="search">` propio quedaba anidado: el parser cerraba el formulario de fuera en ese punto y los campos siguientes
+quedaban fuera de él (síntoma: `sent is not defined` en consola y datos que no se enviaban). Ahora es un `<div role="search">`:
+Enter en el campo y el botón (`type="button"`) buscan con Alpine y no envían nada. Mapa y formulario son independientes.
+
+Pruebas: `tests/js/canceled-requests.test.mjs` y una prueba de navegador con el mapa dentro de un formulario.
+
 ## [3.0.1] — 2026-12-10
 
 **`sections.auto-form` pone el `enctype` cuando lleva un fichero.** El paquete ya sabía pintar un campo
