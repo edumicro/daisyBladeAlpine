@@ -158,7 +158,7 @@ export const dblUpload = withConfig({ uploadUrl: '', existing: [], multiple: fal
         if (!window.confirm(this.t('confirm_delete', { name: item.name }))) return
         if (config.deleteUrl) {
             try { await request({ method: 'delete', url: config.deleteUrl.replace('{id}', encodeURIComponent(item.id)), answer: 'json-or-empty' }, deps) }
-            catch (e) { item.error = e.response?.data?.message || this.t('delete_failed'); this.announce(item.error); return }
+            catch (e) { if (isCanceled(e, deps.axios ?? globalThis.window?.axios)) return; item.error = e.response?.data?.message || this.t('delete_failed'); this.announce(item.error); return }
         }
         this.discard(item)
         this.announce(this.t('removed', { name: item.name }))
@@ -172,7 +172,7 @@ export const dblUpload = withConfig({ uploadUrl: '', existing: [], multiple: fal
         this.announce(this.t('moved', { name: item.name, position: to + 1 }))
         if (!config.reorderUrl) return
         try { await request({ method: 'post', url: config.reorderUrl, data: { ids: this.ids }, answer: 'json-or-empty' }, deps) }
-        catch (e) { this.announce(this.t('reorder_failed')) }
+        catch (e) { if (isCanceled(e, deps.axios ?? globalThis.window?.axios)) return; this.announce(this.t('reorder_failed')) }
     },
 
     // Ids de los ficheros ya subidos, en orden: lo que van a recoger los inputs name[].

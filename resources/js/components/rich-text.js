@@ -11,7 +11,7 @@
  *            Placeholder?, axios? }
  */
 
-import { request, answerShapes } from '../http.js'
+import { request, answerShapes, isCanceled } from '../http.js'
 import { withConfig } from '../factoryConfig.js'
 import { announceValue, modelBinding, isEmptyValue } from '../modelBinding.js'
 
@@ -203,10 +203,10 @@ export const dblRichText = withConfig({
                 const image = answerShapes.uploadedImage(data, config.uploadUrl)
                 editor.chain().focus().setImage({ src: image.url, alt: file.name }).run()
             } catch (e) {
+                if (isCanceled(e, deps.axios ?? globalThis.window?.axios)) return    // the request that took over owns `uploading`
                 this.error = labels.uploadFailed ?? ''
-            } finally {
-                this.uploading = false
             }
+            this.uploading = false
         },
 
         destroy() {

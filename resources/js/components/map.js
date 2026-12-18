@@ -10,7 +10,7 @@
 import { createMapLibreAdapter } from './map/maplibre.js'
 import { createGoogleAdapter } from './map/google.js'
 import { findFeature, boundsOf } from './map/features.js'
-import { request, latestOnly, answerShapes } from '../http.js'
+import { request, latestOnly, answerShapes, isCanceled } from '../http.js'
 import { withConfig } from '../factoryConfig.js'
 
 let deps = {}
@@ -158,6 +158,7 @@ export const dblMap = withConfig({
                 return answerShapes.geocoderResults(data, config.geocodeUrl)    // an HTML answer (the login page) is `search_failed`, not "no results"
             })
             if (outcome.stale) return    // the user searched again: only the newest search paints
+            if (outcome.error && isCanceled(outcome.error, deps.axios ?? globalThis.window?.axios)) return    // canceled: not a failure
 
             this.results = outcome.error ? [] : outcome.value
             if (outcome.error) this.error = config.labels.search_failed

@@ -9,6 +9,10 @@ import { withConfig } from './factoryConfig.js'
 let injectedDeps = {}
 const http = options => request(options, injectedDeps)
 
+// A canceled request (an interceptor, an AbortController of the app) is not a failure: no error is shown and `loading` is left to
+// the request that took over. Axios marks it with `isCancel`/`ERR_CANCELED`; the fetch fallback of http.js with the same code.
+const wasCanceled = error => isCanceled(error, injectedDeps.axios ?? globalThis.window?.axios)
+
 // Texts for the user come translated from Blade, inside `config.messages` (e.g. `{ loadFailed: 'No se pudo…' }`).
 // `fallback` (English) is for views that do not pass them, such as a copy published before 2.4.
 const messageOf = (config, key, fallback) => config.messages?.[key] ?? fallback
@@ -986,8 +990,10 @@ const dblSpreadsheetImport = withConfig({ uploadUrl: '', accept: '', chunkSize: 
             })
             this.result = answerShapes.importResult(data, config.uploadUrl); this.step = 'done'
         } catch (e) {
+            if (wasCanceled(e)) return    // the request that took over owns `loading` and the step
             this.error = e.response?.data?.message ?? messageOf(config, 'uploadFailed', 'Upload failed'); this.step = 'error'
-        } finally { this.loading = false }
+        }
+        this.loading = false
     },
 }))
 
@@ -1094,13 +1100,15 @@ const dblAutoForm = withConfig({ submitUrl: '', method: 'POST', values: {}, onSu
             if (data.redirect) window.location.href = data.redirect
             else if (config.onSuccess) config.onSuccess(data)
         } catch (e) {
+            if (wasCanceled(e)) return    // the request that took over owns `loading` and the errors
             if (e.response?.status === 422) {
                 this.errors = e.response.data.errors ?? {}
             } else {
                 this.globalError = e.response?.data?.message ?? messageOf(config, 'failed', e.message ?? 'An error occurred')
                 console.error('dblAutoForm: the form could not be sent', e)
             }
-        } finally { this.loading = false }
+        }
+        this.loading = false
     },
     hasError(field) { return !!this.errors[field] },
     firstError(field) { return this.errors[field]?.[0] ?? '' },
@@ -1131,13 +1139,15 @@ const dblWizard = withConfig({ submitUrl: '', method: 'POST', values: {}, userId
                 if (data.redirect) window.location.href = data.redirect
                 else if (config.onSuccess) config.onSuccess(data)
             } catch (e) {
+                if (wasCanceled(e)) return    // the request that took over owns `loading` and the errors
                 if (e.response?.status === 422) {
                     this.errors = e.response.data.errors ?? {}
                 } else {
                     this.globalError = e.response?.data?.message ?? messageOf(config, 'failed', e.message ?? 'An error occurred')
                     console.error('dblWizard: the form could not be sent', e)
                 }
-            } finally { this.loading = false }
+            }
+            this.loading = false
         },
     }
 }, { optional: ['onSuccess'] })
