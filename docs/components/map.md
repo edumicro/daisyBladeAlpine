@@ -44,6 +44,10 @@ registerMap(Alpine, { maplibregl, loadGoogleMaps, MarkerClusterer })
 GeoJSON pública, por ejemplo) va siempre por `fetch` y sin cabeceras de Laravel (`X-Requested-With`, CSRF), que los servidores
 ajenos suelen rechazar en el preflight de CORS.
 
+**Dentro de un formulario.** El buscador de direcciones (`role="search"`) **no es un `<form>`**: el mapa puede ir dentro del
+formulario de quien lo usa (modo `picker`, que escribe `<picker-name>_lat` y `_lng`) y HTML no anida formularios. Enter en el
+campo y el botón lupa buscan; ninguno envía el formulario de fuera.
+
 ## Props
 
 | Prop | Por defecto | Descripción |

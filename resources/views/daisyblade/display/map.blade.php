@@ -70,14 +70,16 @@
     <div x-data="dblMap(@js($config))" class="space-y-2">
 
         @if($config['picker'] && $config['geocodeUrl'])
-            <form class="join w-full" role="search" x-on:submit.prevent="search()">
+            {{-- Not a <form>: the map can sit inside the caller's form (picker mode), and HTML does not nest forms --}}
+            <div class="join w-full" role="search">
                 <input type="search" class="input input-bordered join-item w-full" x-model="query"
+                       x-on:keydown.enter.prevent="search()"
                        placeholder="{{ __('daisyblade::map.search_placeholder') }}"
                        aria-label="{{ __('daisyblade::map.search') }}">
-                <button type="submit" class="btn btn-primary join-item" aria-label="{{ __('daisyblade::map.search') }}">
+                <button type="button" class="btn btn-primary join-item" x-on:click="search()" aria-label="{{ __('daisyblade::map.search') }}">
                     <x-heroicon-o-magnifying-glass class="size-5" />
                 </button>
-            </form>
+            </div>
             <ul class="menu menu-sm rounded-box border border-base-300 bg-base-100" x-show="results.length" x-cloak>
                 <template x-for="r in results" :key="r.label + r.lat">
                     <li><button type="button" x-on:click="pick(r)" x-text="r.label"></button></li>

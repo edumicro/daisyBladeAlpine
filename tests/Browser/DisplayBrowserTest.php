@@ -149,6 +149,39 @@ it('map: a click on the map places the marker and fills the lat/lng inputs', fun
     expect($pick['lat'])->not->toBe('')->and($pick['lng'])->not->toBe('');
 });
 
+it('map: the address search inside an outer form keeps the fields after it in that form, and searching does not submit it', function () {
+    Route::get('/geocode-form', fn () => response()->json(['data' => [['label' => 'Calle Mayor', 'lat' => 39.4, 'lng' => -0.3]]]));
+    $page = visit(browserPage('map-in-form', <<<'BLADE'
+        <form id="outer" action="/nowhere" method="post">
+            <input name="before" value="a">
+            <x-dbl::display.map base="{{ url('/tile') }}/{z}/{x}/{y}.png" picker picker-name="sede" geocode-url="/geocode-form" />
+            <input name="after" value="b">
+            <button type="submit" id="send">Send</button>
+        </form>
+        BLADE, ['modules' => ['map']]));
+    readPage($page, "!!document.querySelector('canvas.maplibregl-canvas')");
+    $page->script("window.submits = 0; document.addEventListener('submit', e => { window.submits++; e.preventDefault() }, true)");
+
+    // Nothing was cut out of the form by the parser: the forms are not nested, and the fields after the map still belong to it.
+    expect($page->script("document.querySelectorAll('form').length"))->toBe(1)
+        ->and($page->script("document.querySelector('[name=after]').form?.id"))->toBe('outer')
+        ->and($page->script("document.querySelector('[name=sede_lat]').form?.id"))->toBe('outer')
+        ->and($page->script("document.querySelector('#send').form?.id"))->toBe('outer')
+        ->and($page->script("document.querySelector('[role=search]').tagName.toLowerCase() !== 'form' && !document.querySelector('[role=search]').closest('form[role=search]')"))->toBeTrue();
+
+    // Enter in the search field and the button search; neither submits the outer form.
+    $page->script("(() => { const i = document.querySelector('[role=search] input'); i.value = 'calle mayor'; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })) })()");
+    expect(readPage($page, "Alpine.\$data(document.querySelector('[x-data^=\"dblMap\"]')).results.length", fn ($v) => $v === 1))->toBe(1);
+
+    $page->script("Alpine.\$data(document.querySelector('[x-data^=\"dblMap\"]')).results = []; document.querySelector('[role=search] button').click()");
+    expect(readPage($page, "Alpine.\$data(document.querySelector('[x-data^=\"dblMap\"]')).results.length", fn ($v) => $v === 1))->toBe(1)
+        ->and($page->script('window.submits'))->toBe(0);
+
+    // The outer form still submits by its own button.
+    $page->script("document.querySelector('#send').click()");
+    expect($page->script('window.submits'))->toBe(1);
+});
+
 it('map: focus(layer, id) finds the point and opens its popup', function () {
     $page = mapPage('map-focus');
 
