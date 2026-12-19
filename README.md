@@ -696,7 +696,7 @@ composer test:browser       # Pest + a real Chromium: tests/Browser
 composer test:js            # node --test tests/js/*.test.mjs (HTTP client, errors, dates, map, flowchart)
 ```
 
-Currently 1731 Pest tests (5860 assertions), 412 browser tests (891 assertions) and 368 JavaScript tests, all green and none skipped. `tests/Feature/ConventionsTest.php` and `tests/js/conventions.test.mjs` hold one test per convention of the table above, so the package cannot slide back to a 2.x name.
+Currently 1731 Pest tests (5860 assertions), 412 browser tests (891 assertions) and 369 JavaScript tests, all green and none skipped. `tests/Feature/ConventionsTest.php` and `tests/js/conventions.test.mjs` hold one test per convention of the table above, so the package cannot slide back to a 2.x name.
 
 ### Browser tests (`tests/Browser`)
 

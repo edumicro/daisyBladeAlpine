@@ -57,8 +57,22 @@ test('sidebar collapsible=false: open at any width, and neither the saved choice
     })
 })
 
-test('sidebar collapsible (the default): it starts by the width, remembers the choice and toggles', () => {
+test('sidebar collapsible (the default), desktop: it starts open, remembers the choice and toggles', () => {
     const saved = new Map()
+    const storage = { getItem: key => saved.get(key) ?? null, setItem: (key, value) => saved.set(key, String(value)), removeItem: key => saved.delete(key) }
+
+    withBrowser(storage, 1280, () => {
+        const sidebar = dblSidebar({})
+        sidebar.init()
+        assert.equal(sidebar.open, true)
+        sidebar.toggle()
+        assert.equal(sidebar.open, false)
+        assert.equal(saved.get('dbl_sidebar'), 'false')
+    })
+})
+
+test('sidebar collapsible (the default), phone: it ignores the saved choice, starts closed and does not write', () => {
+    const saved = new Map([['dbl_sidebar', 'true']])
     const storage = { getItem: key => saved.get(key) ?? null, setItem: (key, value) => saved.set(key, String(value)), removeItem: key => saved.delete(key) }
 
     withBrowser(storage, 500, () => {
@@ -67,6 +81,6 @@ test('sidebar collapsible (the default): it starts by the width, remembers the c
         assert.equal(sidebar.open, false)
         sidebar.toggle()
         assert.equal(sidebar.open, true)
-        assert.equal(saved.get('dbl_sidebar'), 'true')
+        assert.equal(saved.get('dbl_sidebar'), 'true')   // untouched
     })
 })
