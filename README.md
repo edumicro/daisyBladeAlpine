@@ -188,7 +188,7 @@ No JavaScript. Receive props, render HTML.
 | `feedback.skeleton` | Content skeleton placeholder |
 | `feedback.tooltip` | Tooltip wrapper |
 | `form.checkbox` | Checkbox field with label |
-| `form.input` | Text/email/number/date input |
+| `form.input` | Text/email/number/date input. `size` and `color` (`primary`...`error`) map to `input-*`; with `type="file"` it is a daisyUI `file-input` and they map to `file-input-*` |
 | `form.radio` | Radio button group |
 | `form.textarea` | Textarea with label |
 | `form.toggle` | Toggle switch |
@@ -226,7 +226,7 @@ UI state managed by Alpine. No server calls.
 | `navigation.menu` | Dropdown / nested menu |
 | `navigation.navbar` | Top navigation bar |
 | `navigation.pagination` | Page navigation controls |
-| `navigation.sidebar` | Collapsible sidebar |
+| `navigation.sidebar` | Collapsible sidebar. From 1024px up it remembers its state (`dbl_sidebar`); below, it is an overlay: always starts closed and saves nothing |
 | `navigation.sidebar-tree` | Nested sidebar menu |
 | `layout.app` | Full page layout with slots |
 | `layout.auth` | Auth page layout |
@@ -696,7 +696,7 @@ composer test:browser       # Pest + a real Chromium: tests/Browser
 composer test:js            # node --test tests/js/*.test.mjs (HTTP client, errors, dates, map, flowchart)
 ```
 
-Currently 1715 Pest tests (5824 assertions), 410 browser tests (883 assertions) and 368 JavaScript tests, all green and none skipped. `tests/Feature/ConventionsTest.php` and `tests/js/conventions.test.mjs` hold one test per convention of the table above, so the package cannot slide back to a 2.x name.
+Currently 1731 Pest tests (5860 assertions), 412 browser tests (891 assertions) and 368 JavaScript tests, all green and none skipped. `tests/Feature/ConventionsTest.php` and `tests/js/conventions.test.mjs` hold one test per convention of the table above, so the package cannot slide back to a 2.x name.
 
 ### Browser tests (`tests/Browser`)
 

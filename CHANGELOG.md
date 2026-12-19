@@ -3,6 +3,21 @@
 Formato: lo que está sin publicar arriba. Al sacar versión, esa sección pasa a llevar su número
 y su fecha, y se etiqueta.
 
+## [3.0.3] — 2026-12-22
+
+**`navigation.sidebar` en móvil arranca siempre cerrado.** Por debajo de 1024 px (`lg`) la barra es un overlay que tapa el
+contenido, pero `collapsibleSidebar.init()` restauraba de `localStorage` (`dbl_sidebar`) el estado guardado sin mirar el ancho:
+quien la abría en el móvil y navegaba a otra página la veía reaparecer abierta, bloqueando los clics. Ahora, por debajo de
+1024 px no se lee el estado guardado y `toggle()` no escribe, de modo que el overlay tampoco contamina lo que recuerda el
+escritorio. Desde 1024 px todo sigue igual.
+
+**`form.input type="file"` pinta `file-input`.** Salía con la clase `input`, que no es la de daisyUI para ficheros. Ahora, con
+`type="file"`, usa `file-input` y `size` se mapea a `file-input-xs|sm|md|lg|xl`, y el error a `file-input-error`. Nueva prop
+`color` (`primary`, `secondary`, `accent`, `neutral`, `info`, `success`, `warning`, `error`) que da `input-*` o `file-input-*`
+según el tipo. `multiple`, `accept` y el resto de atributos pasan al `<input>` como antes.
+
+Pruebas: `tests/Feature/FileInputClassTest.php` y dos de navegador en `SidebarBrowserTest.php` (móvil y escritorio).
+
 ## [3.0.2] — 2026-12-18
 
 **Una petición cancelada ya no es un fallo.** `dblAutoForm.submit`, `dblWizard.submit`, `dblSpreadsheetImport.upload`, el

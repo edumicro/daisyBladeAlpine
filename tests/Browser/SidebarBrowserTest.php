@@ -74,3 +74,40 @@ it('sidebar-tree: the labels follow the sidebar around it (Alpine.$data, not the
     expect($shownOpen)->toBeTrue()
         ->and($shownClosed)->toBeFalse();
 });
+
+it('sidebar on a phone: starts closed after navigating or reloading, and does not write what it opens', function () {
+    $page = visit(browserPage('sidebar-phone-starts-closed', '<x-dbl::navigation.sidebar><a href="#x">menu link</a></x-dbl::navigation.sidebar>'));
+    $page->resize(500, 800);
+    $page->script("localStorage.clear(); localStorage.setItem('dbl_sidebar', 'true')");
+    $page->refresh();
+    $open = alpineData('[x-data^="dblSidebar("]', 'open');
+
+    expect($page->script($open))->toBeFalse();
+
+    $page->script("Alpine.\$data(document.querySelector('[x-data^=\"dblSidebar(\"]')).toggle()");
+    expect($page->script($open))->toBeTrue()
+        ->and($page->script("localStorage.getItem('dbl_sidebar')"))->toBe('true');
+
+    $page->script("localStorage.setItem('dbl_sidebar', 'false')");
+    $page->script("Alpine.\$data(document.querySelector('[x-data^=\"dblSidebar(\"]')).close()");
+    $page->script("Alpine.\$data(document.querySelector('[x-data^=\"dblSidebar(\"]')).toggle()");
+    expect($page->script("localStorage.getItem('dbl_sidebar')"))->toBe('false');
+
+    $page->refresh();
+    expect($page->script($open))->toBeFalse();
+});
+
+it('sidebar on a desktop: remembers the state', function () {
+    $page = visit(browserPage('sidebar-desktop-remembers', '<x-dbl::navigation.sidebar><a href="#x">menu link</a></x-dbl::navigation.sidebar>'));
+    $page->resize(1280, 800);
+    $page->script("localStorage.clear(); localStorage.setItem('dbl_sidebar', 'false')");
+    $page->refresh();
+    $open = alpineData('[x-data^="dblSidebar("]', 'open');
+
+    expect($page->script($open))->toBeFalse();
+
+    $page->script("Alpine.\$data(document.querySelector('[x-data^=\"dblSidebar(\"]')).toggle()");
+    expect($page->script("localStorage.getItem('dbl_sidebar')"))->toBe('true');
+    $page->refresh();
+    expect($page->script($open))->toBeTrue();
+});

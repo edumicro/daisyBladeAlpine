@@ -573,17 +573,23 @@ const dblNavbar = () => ({
 
 // navigation.sidebar. Two behaviours, chosen once by `collapsible` (the pattern "strategy": the decision is taken here, not in
 // every method):
-//  - collapsible (the default): open from 1024px up, and it remembers the last choice of the user in localStorage;
+//  - collapsible (the default): open from 1024px up, and there it remembers the last choice of the user in localStorage; below
+//    1024px it is an overlay and always starts closed;
 //  - pinned (`collapsible: false`): always open. The methods exist (the view and the window orders call them) and do nothing.
+// Below 1024px (Tailwind `lg`) the bar is an overlay on the content, not a column: it always starts closed, ignores the saved
+// choice and does not write it, so a phone never reopens it on the next page nor changes what the desktop remembers.
+const isSidebarOverlay = () => window.innerWidth < 1024
+
 const collapsibleSidebar = () => ({
-    open: window.innerWidth >= 1024,
+    open: !isSidebarOverlay(),
     init() {
+        if (isSidebarOverlay()) return
         const saved = readStored(localStorage, 'dbl_sidebar')
         if (saved !== null) this.open = saved === 'true'
     },
     toggle() {
         this.open = !this.open
-        localStorage.setItem('dbl_sidebar', this.open)
+        if (!isSidebarOverlay()) localStorage.setItem('dbl_sidebar', this.open)
     },
     close() { this.open = false },
 })

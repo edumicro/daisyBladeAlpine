@@ -3,6 +3,7 @@
     'label'          => '',
     'type'           => 'text',
     'size'           => 'md',   // xs | sm | md | lg | xl
+    'color'          => '',     // '' | primary | secondary | accent | neutral | info | success | warning | error
     'placeholder'    => '',
     'icon'           => '',
     'iconSide'       => 'left',
@@ -17,13 +18,35 @@
 
 @php
 // The size is a token; the class name is written out in full so Tailwind can find it.
-$sizeClass = match($size) {
-    'xs' => 'input-xs',
-    'sm' => 'input-sm',
-    'lg' => 'input-lg',
-    'xl' => 'input-xl',
-    default => 'input-md',
+// `type="file"` is another daisyUI component (`file-input`), with its own variants.
+$isFile = $type === 'file';
+$sizeClass = $isFile
+    ? match($size) {
+        'xs' => 'file-input-xs',
+        'sm' => 'file-input-sm',
+        'lg' => 'file-input-lg',
+        'xl' => 'file-input-xl',
+        default => 'file-input-md',
+    }
+    : match($size) {
+        'xs' => 'input-xs',
+        'sm' => 'input-sm',
+        'lg' => 'input-lg',
+        'xl' => 'input-xl',
+        default => 'input-md',
+    };
+$colorClass = match($color) {
+    'primary'   => $isFile ? 'file-input-primary' : 'input-primary',
+    'secondary' => $isFile ? 'file-input-secondary' : 'input-secondary',
+    'accent'    => $isFile ? 'file-input-accent' : 'input-accent',
+    'neutral'   => $isFile ? 'file-input-neutral' : 'input-neutral',
+    'info'      => $isFile ? 'file-input-info' : 'input-info',
+    'success'   => $isFile ? 'file-input-success' : 'input-success',
+    'warning'   => $isFile ? 'file-input-warning' : 'input-warning',
+    'error'     => $isFile ? 'file-input-error' : 'input-error',
+    default     => '',
 };
+$errorClass = $isFile ? 'file-input-error' : 'input-error';
 // The id that links the label to the control: the caller's, if it wrote one; else the name.
 $controlId = $attributes->get('id', $name ?: null);
 @endphp
@@ -53,10 +76,10 @@ $controlId = $attributes->get('id', $name ?: null);
                 'readonly' => $readonly ?: null,
                 'required' => $required ?: null,
                 'id' => $controlId,
-                'class' => trim('input w-full ' . $sizeClass . ' '
+                'class' => trim(($isFile ? 'file-input' : 'input') . ' w-full ' . $sizeClass . ' ' . $colorClass . ' '
                     . ($icon && $iconSide === 'left' ? 'pl-10 ' : '')
                     . ($icon && $iconSide === 'right' ? 'pr-10 ' : '')
-                    . ($error ? 'input-error' : ($name && isset($errors) && $errors->has($name) ? 'input-error' : ''))),
+                    . ($error ? $errorClass : ($name && isset($errors) && $errors->has($name) ? $errorClass : ''))),
             ]) }}
         />
 
